@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Спрайт</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<svg width="{{w}}" height="{{h}}" viewBox="{{vb}}" shape-rendering="crispEdges" aria-hidden="true" style="display: block">
+<sc-for list="{{px}}" as="p" hint-placeholder-count="0">
+<rect x="{{p.x}}" y="{{p.y}}" width="{{p.w}}" height="1" fill="{{p.f}}"></rect>
+</sc-for>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["dino_run","dino_jump","dino_duck","cactus","cactus_small","bird","cloud","flag","coin"],"default":"dino_run"},"scale":{"editor":"int","min":1,"max":16,"default":6},"night":{"editor":"boolean","default":false},"$preview":{"width":120,"height":120}}'>
+const MAPS = {"dino_run":["...........XXXXXXX..","..........XXXXXXXXX.",".........XXXXXXXXXXX",".........XXwwwXwwwXX",".........XXwkwXwkwXX","..X......XXwwwXwwwXX",".XX......XXXXXXXXXXX",".XXX.....XXXXXXXXXXX","XXX.....XXXXXwXwXwX.","XX.....XXXXXXXXXXX..","XX....XXXXXXooXX....","XXX..XXXXXXXooXX.X..",".XXXXXXXXXXXoooXXX..",".XXXXXXXXXXXoooXX....","..XXXXXXXXXXXoXX....","...XXXXXXXXXXXX.....","....XXXXXXXXXX......",".....XXX...XXX......",".....XX......XX.....","....XXX......XXX...."],"dino_jump":["...........XXXXXXX..","..........XXXXXXXXX.",".........XXXXXXXXXXX",".........XXwwwXwwwXX",".........XXwkwXwkwXX","..X......XXwwwXwwwXX",".XX......XXXXXXXXXXX",".XXX.....XXXXXXXXXXX","XXX.....XXXXXwXwXwX.","XX.....XXXXXXXXXXX..","XX....XXXXXXooXX....","XXX..XXXXXXXooXX.X..",".XXXXXXXXXXXoooXXX..",".XXXXXXXXXXXoooXX....","..XXXXXXXXXXXoXX....","...XXXXXXXXXXXX.....","....XXXXXXXXXX......",".....XXX..XXX.......",".....XXX..XXX.......","...................."],"dino_duck":["....................XXXXXX..","..X................XXXXXXXX.",".XXX...XXXXXXXXXX.XXwwXwwXXX","XXX..XXXXXXXXXXXXXXXwkXwkXXX","XX..XXXXXXXXXXXXXXXXXXXXXXXX","XXXXXXXXXXXXXooXXXXXXXwXwXX.",".XXXXXXXXXXXXoooXXXXXXXXX...","..XXXXXXXXXXXXoXXX..........","....XXX...XXX...............","....XX.....XX..............."],"cactus":[".....XXX.....","....XXXXX....","....XXXXX....",".X..XXXXX....","XXX.XXXXX..X.","XXX.XXXXX.XXX","XXX.XXXXX.XXX","XXXXXXXXX.XXX",".XXXXXXXXXXXX","....XXXXXXXX.","....XXXXX....","....XXXXX....","....XXXXX....","....XXXXX....","....XXXXX...."],"cactus_small":["..XXX..",".XXXXX.",".XXXXX.X","XXXXXXXX","XXXXXXX.",".XXXXX..","..XXX...","..XXX...","..XXX..."],"bird":["....XX.............","....XXX............","..X.XXXX...........",".XXXXXXXX..........","XXXXwXXXXXX.....XXX","....XXXXXXXXXXXXXX.",".....XXXXXXXXXXX...","......XXXXXXX......","..........XXX......","..........XX......."],"cloud":["..........XXXXX.........","........XX.....XX.......","...XXXXX.........XXX....","..X..................X..","XX....................XX","XXXXXXXXXXXXXXXXXXXXXXXX"],"flag":["XXooooooo","XXoooooo.","XXooooooo","XXoooooo.","XX.......","XX.......","XX.......","XX.......","XX.......","XX.......","XX.......","XX.......","XXXX....."],"coin":["..oooo..",".oooooo.","oooXXooo","ooXooooo","ooXooooo","oooXXooo",".oooooo.","..oooo.."]};
+class Component extends DCLogic {
+renderVals() {
+const kind = MAPS[this.props.kind] ? this.props.kind : 'dino_run';
+const sc = Number(this.props.scale ?? 6) || 6;
+const night = this.props.night === true || this.props.night === 'true';
+const pal = night ? { X: '#E8EAED', w: '#202124', k: '#E8EAED', o: '#FB923C' } : { X: '#535353', w: '#F7F7F7', k: '#202124', o: '#C2410C' };
+const m = MAPS[kind];
+const cols = Math.max(...m.map((r) => r.length));
+const px = [];
+m.forEach((row, y) => {
+let x = 0;
+while (x < row.length) {
+const c = row[x];
+if (c === '.') { x++; continue; }
+let e = x;
+while (e < row.length && row[e] === c) e++;
+px.push({ x, y, w: e - x, f: pal[c] });
+x = e;
+}
+});
+return { px, w: cols * sc, h: m.length * sc, vb: '0 0 ' + cols + ' ' + m.length };
+}
+}
+</script>
+</body>
+</html>

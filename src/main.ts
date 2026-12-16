@@ -3,6 +3,7 @@ import { initLanguage } from './language';
 import { initForm } from './form';
 import { renderCatalog } from './catalog/render';
 import { initCareer } from './career';
+import { initRunner } from './runner/player';
 import { renderTopbar } from './topbar';
 
 // Год в футере
@@ -26,4 +27,5 @@ renderCatalog();
 initCareer();
 initTheme();
 initLanguage();
+initRunner();
 initForm();
