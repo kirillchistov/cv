@@ -3,6 +3,12 @@ import { i18n } from '../i18n';
 import { FINALE_AT, frameAt, posterFrame } from './script';
 import { spriteSize, type SpriteKind } from './sprites';
 
+function threats(frame: ReturnType<typeof frameAt>) {
+  return frame.actors.filter(
+    (actor) => actor.kind === 'cactus' || actor.kind === 'cactus_small' || actor.kind === 'bird',
+  );
+}
+
 const KINDS: SpriteKind[] = [
   'dino_run',
   'dino_jump',
@@ -46,14 +52,56 @@ describe('cv runner', () => {
     expect(frameAt(15).titleKey).toBe('runnerS4title');
     expect(frameAt(23).titleKey).toBe('runnerS5title');
     expect(frameAt(31).titleKey).toBe('runnerS6title');
-    expect(frameAt(31).night).toBe(1);
-    expect(frameAt(28).night).toBe(0);
+    expect(frameAt(31).night).toBe(0);
     expect(frameAt(40).titleKey).toBe('runnerS7title');
     expect(frameAt(40).speed).toBe(true);
     expect(frameAt(38).night).toBe(0);
     expect(frameAt(47).layout).toBe('inventory');
     expect(frameAt(FINALE_AT).layout).toBe('finale');
     expect(frameAt(80).layout).toBe('finale');
+  });
+
+  it('spaces a growing line of obstacles and dodges a step early', () => {
+    let early = 0;
+    let late = 0;
+    for (let time = 0.4; time < 6; time += 0.35) early = Math.max(early, threats(frameAt(time)).length);
+    for (let time = 38; time < 45; time += 0.35) late = Math.max(late, threats(frameAt(time)).length);
+    expect(early).toBeGreaterThan(0);
+    expect(late).toBeGreaterThan(early);
+
+    let jumpedEarly = false;
+    let duckedEarly = false;
+    for (let time = 0; time < 46; time += 0.05) {
+      const frame = frameAt(time);
+      const dino = frame.actors.find((actor) => actor.kind.startsWith('dino'));
+      if (!dino) continue;
+      const bodyRight = dino.x + 108;
+      for (const hazard of threats(frame)) {
+        const width = spriteSize(hazard.kind).w * hazard.scale;
+        const ahead = hazard.x - bodyRight;
+        const overlaps = hazard.x < bodyRight - 6 && hazard.x + width > dino.x + 28;
+        if (hazard.kind === 'bird') {
+          if (ahead > 36 && ahead < 100) {
+            expect(dino.kind).toBe('dino_duck');
+            duckedEarly = true;
+          }
+          if (overlaps) expect(dino.kind).toBe('dino_duck');
+        } else if (ahead > 36 && ahead < 100) {
+          expect(dino.kind).toBe('dino_jump');
+          jumpedEarly = true;
+        } else if (overlaps) {
+          expect(dino.kind).toBe('dino_jump');
+        }
+        const dinoWidth = spriteSize(dino.kind).w * dino.scale;
+        const crosses = hazard.x < dino.x + dinoWidth && hazard.x + width > dino.x;
+        if (crosses && hazard.kind !== 'bird') {
+          const feet = dino.y + spriteSize(dino.kind).h * dino.scale;
+          expect(feet).toBeLessThanOrEqual(hazard.y);
+        }
+      }
+    }
+    expect(jumpedEarly).toBe(true);
+    expect(duckedEarly).toBe(true);
   });
 
   it('has copy for every caption in four languages', () => {

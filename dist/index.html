@@ -10,9 +10,9 @@
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://kirillchistov.github.io/cv/" />
   <meta property="og:image" content="https://kirillchistov.github.io/cv/kir-round-sm.png" />
-  <script type="module" crossorigin src="/cv/assets/main-CZaLXTCw.js"></script>
-  <link rel="modulepreload" crossorigin href="/cv/assets/topbar-DYFFwUw0.js">
-  <link rel="stylesheet" crossorigin href="/cv/assets/topbar-lLK2Cz3U.css">
+  <script type="module" crossorigin src="/cv/assets/main-Dt6dhQiK.js"></script>
+  <link rel="modulepreload" crossorigin href="/cv/assets/topbar-tkT_eW9T.js">
+  <link rel="stylesheet" crossorigin href="/cv/assets/topbar-tn6dmybO.css">
 </head>
 <body class="app">
   <div class="page">
@@ -91,6 +91,63 @@
               </div>
             </div>
           </section>
+      </div>
+
+      <div class="page-inner runner-row">
+        <section id="runner" class="card runner-card" aria-labelledby="runner-title">
+          <h2 id="runner-title" class="runner-sr" data-i18n="runnerTitle">CV Runner</h2>
+          <div class="runner-screen" data-layout="poster">
+            <div class="runner-stage">
+              <canvas id="runner-canvas" class="runner-canvas" width="960" height="540" aria-hidden="true"></canvas>
+              <div class="runner-hud">
+                <span id="runner-hi">2026</span>
+                <span id="runner-year">1996</span>
+              </div>
+              <button type="button" id="runner-play" class="runner-play" data-i18n="runnerStart">
+                Нажмите пробел или кликните, чтобы начать
+              </button>
+              <p id="runner-paused" class="runner-paused" hidden data-i18n="runnerPaused">Пауза</p>
+            </div>
+            <div id="runner-finale" class="runner-finale" hidden>
+              <p class="runner-gameover" data-i18n="runnerGameOver">GAME OVER</p>
+              <p class="runner-continue" data-i18n="runnerContinue">CONTINUE?</p>
+              <p class="runner-seek" data-i18n="runnerSeek">
+                Ищу роль Head of Growth в AdTech · MarTech · FinTech
+              </p>
+              <div class="runner-restart" aria-hidden="true"></div>
+              <div class="runner-links">
+                <a href="#contact" data-i18n="runnerLinkContact">Форма</a>
+                <a href="https://t.me/kirchistov" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a href="mailto:kchistov@gmail.com">Email</a>
+              </div>
+            </div>
+            <div id="runner-overlay" class="runner-overlay" data-layout="poster">
+              <div class="runner-copy">
+                <p id="runner-kicker" class="runner-kicker">Надоели скучные резюме?</p>
+                <p id="runner-yearbig" class="runner-yearbig"></p>
+                <h3 id="runner-heading" class="runner-heading">Кирилл Чистов</h3>
+                <p id="runner-product" class="runner-product" data-i18n="runnerProduct">PRODUCT GROWTH</p>
+                <p id="runner-role" class="runner-role"></p>
+                <p id="runner-industries" class="runner-industries" data-i18n="runnerIndustries">
+                  AdTech · MarTech · FinTech · 20+ лет в маркетинге
+                </p>
+              </div>
+              <ul id="runner-points" class="runner-points"></ul>
+              <div id="runner-inventory" class="runner-inventory">
+                <h3 class="runner-inv-title" data-i18n="runnerInvTitle">Инвентарь</h3>
+                <ul>
+                  <li><span data-i18n="runnerInv1t">Языки</span><span data-i18n="runnerInv1d">RU · EN C1 · ES B2 · FR B2 · IT A1</span></li>
+                  <li><span data-i18n="runnerInv2t">Сертификаты</span><span data-i18n="runnerInv2d">Salesforce Marketing Cloud, Google, Яндекс Директ</span></li>
+                  <li><span data-i18n="runnerInv3t">Стек</span><span data-i18n="runnerInv3d">SQL · Python · TypeScript · React</span></li>
+                  <li><span data-i18n="runnerInv4t">GTM</span><span data-i18n="runnerInv4d">Новые рынки, позиционирование, запуски</span></li>
+                  <li><span data-i18n="runnerInv5t">Performance</span><span data-i18n="runnerInv5d">CAC, pipeline, вклад в P&amp;L</span></li>
+                  <li><span data-i18n="runnerInv6t">AI</span><span data-i18n="runnerInv6d">Автоматизация исследований, контента, аналитики</span></li>
+                </ul>
+              </div>
+            </div>
+            <p id="runner-caption" class="runner-caption" hidden></p>
+          </div>
+        </section>
       </div>
 
       <div class="page-inner skills-row">

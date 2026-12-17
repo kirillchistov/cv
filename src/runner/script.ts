@@ -65,20 +65,6 @@ function grounded(kind: SpriteKind, x: number, scale: number, lift = 0): Actor {
   return { kind, x, y: GROUND - height - lift, scale };
 }
 
-function hop(
-  t: number,
-  t0: number,
-  dur: number,
-  x0: number,
-  x1: number,
-  height: number,
-): { x: number; lift: number; air: boolean } {
-  if (t < t0) return { x: x0, lift: 0, air: false };
-  if (t > t0 + dur) return { x: x1, lift: 0, air: false };
-  const u = (t - t0) / dur;
-  return { x: x0 + (x1 - x0) * u, lift: Math.sin(u * Math.PI) * height, air: true };
-}
-
 function drift(base: number, scroll: number, factor: number): number {
   const period = 1200;
   const x = base - scroll * factor;
@@ -89,8 +75,8 @@ function clouds(scroll: number, night: number): Actor[] {
   if (night > 0.85) return [];
   const alpha = 0.4 * (1 - night);
   return [
-    { kind: 'cloud', x: drift(640, scroll, 0.15), y: 72, scale: 4, alpha },
-    { kind: 'cloud', x: drift(200, scroll, 0.1), y: 40, scale: 3, alpha },
+    { kind: 'cloud', x: drift(640, scroll, 0.15), y: 22, scale: 4, alpha },
+    { kind: 'cloud', x: drift(200, scroll, 0.1), y: 36, scale: 3, alpha },
   ];
 }
 
@@ -111,117 +97,153 @@ function hudYear(id: string, t: number): string {
   return '2026';
 }
 
-function nightAt(elapsed: number): number {
-  if (elapsed < 29) return 0;
-  if (elapsed < 29.2) return (elapsed - 29) / 0.2;
-  if (elapsed < 37) return 1;
-  if (elapsed < 37.2) return 1 - (elapsed - 37) / 0.2;
-  return 0;
+const DINO_X = 156;
+const BODY_R = DINO_X + 108;
+const LEAD = 132;
+
+interface Hazard {
+  kind: 'cactus' | 'cactus_small' | 'bird';
+  worldX: number;
+  labelKey?: string;
+  labelText?: string;
+}
+
+function buildTrack(): Hazard[] {
+  const list: Hazard[] = [];
+  let x = 680;
+  let index = 0;
+  while (x < 7000) {
+    const progress = Math.min(1, index / 18);
+    const gap = Math.round(520 - progress * 230);
+    const bird = index >= 4 && index % 5 === 4;
+    const small = !bird && index % 4 === 3;
+    list.push({ kind: bird ? 'bird' : small ? 'cactus_small' : 'cactus', worldX: x });
+    if (!bird && progress > 0.5 && index % 8 === 7) {
+      list.push({ kind: 'cactus_small', worldX: x + 84 });
+      x += 84;
+    }
+    x += gap;
+    index += 1;
+  }
+  return list;
+}
+
+const TRACK = buildTrack();
+
+function stamp(worldX: number, kind: Hazard['kind'], patch: Pick<Hazard, 'labelKey' | 'labelText'>): void {
+  const pool = TRACK.filter((item) => item.kind === kind);
+  if (!pool.length) return;
+  const host = pool.reduce((best, item) =>
+    Math.abs(item.worldX - worldX) < Math.abs(best.worldX - worldX) ? item : best,
+  );
+  if (Math.abs(host.worldX - worldX) > 280) return;
+  if (patch.labelKey) host.labelKey = patch.labelKey;
+  if (patch.labelText) host.labelText = patch.labelText;
+}
+
+stamp(980, 'cactus', { labelKey: 'runnerS2obs' });
+stamp(1680, 'cactus', { labelKey: 'runnerMarket' });
+stamp(2500, 'bird', { labelText: 'CAC' });
+stamp(2850, 'bird', { labelText: 'CPA' });
+stamp(3250, 'cactus', { labelText: 'ROAS' });
+stamp(3900, 'cactus', { labelKey: 'runnerChurn' });
+stamp(4550, 'cactus', { labelText: 'HADI' });
+stamp(5050, 'bird', { labelText: 'CVM' });
+
+interface Placed extends Hazard {
+  x: number;
+  left: number;
+  right: number;
+  scale: number;
+}
+
+function placeHazards(scroll: number): Placed[] {
+  return TRACK.map((hazard) => {
+    const scale = hazard.kind === 'bird' ? 5 : 6;
+    const width = spriteSize(hazard.kind).w * scale;
+    const x = hazard.worldX - scroll;
+    return { ...hazard, x, left: x, right: x + width, scale };
+  }).filter((hazard) => hazard.right > -40 && hazard.left < WORLD_W + 40);
+}
+
+function dinoPose(hazards: Placed[]): { kind: SpriteKind; lift: number } {
+  const tail = DINO_X - 8;
+  const close = hazards.filter((hazard) => hazard.right > tail && hazard.left < BODY_R + LEAD);
+  const birds = close.filter((hazard) => hazard.kind === 'bird').sort((a, b) => a.left - b.left);
+  const grounds = close.filter((hazard) => hazard.kind !== 'bird').sort((a, b) => a.left - b.left);
+  const bird = birds[0];
+  const ground = grounds[0];
+  if (bird && (!ground || bird.left <= ground.left)) return { kind: 'dino_duck', lift: 0 };
+  if (!ground) return { kind: 'dino_run', lift: 0 };
+  const cluster = grounds.filter((hazard) => hazard.left < ground.left + 150);
+  const last = cluster[cluster.length - 1];
+  const width = last.right - ground.left;
+  let lift = 128;
+  if (ground.left > BODY_R) {
+    const rise = (BODY_R + LEAD - ground.left) / LEAD;
+    lift = Math.sin(Math.min(1, Math.max(0, rise)) * (Math.PI / 2)) * 128;
+  } else if (ground.left < tail - width) {
+    lift = 0;
+  }
+  return { kind: lift > 8 ? 'dino_jump' : 'dino_run', lift };
 }
 
 function point(textKey: string, mark: string, markKey = ''): Point {
   return { textKey, mark, markKey };
 }
 
-function actorsFor(id: string, t: number, scroll: number, night: number): Actor[] {
-  const sky = clouds(scroll, night);
-  if (id === 'microsoft') {
-    const flag = grounded('flag', 80 - t * 48, 5);
+function coinAt(worldX: number, scroll: number, lift: number, labelText?: string, labelKey?: string): Actor | null {
+  const actor = grounded('coin', worldX - scroll, 5, lift);
+  if (actor.x < -50 || actor.x > WORLD_W + 20) return null;
+  if (labelText) actor.labelText = labelText;
+  if (labelKey) actor.labelKey = labelKey;
+  return actor;
+}
+
+function actorsFor(id: string, t: number, scroll: number): Actor[] {
+  if (id === 'finale') {
+    return [...clouds(0, 0), grounded('cactus_small', 820, 6), grounded('dino_run', DINO_X, 6)];
+  }
+  const sky = clouds(scroll, 0);
+  const hazards = placeHazards(scroll);
+  const actors: Actor[] = [...sky];
+  const flagX = 70 - scroll;
+  if (flagX > -60 && flagX < WORLD_W) {
+    const flag = grounded('flag', flagX, 5);
     flag.labelKey = 'runnerS2flag';
-    const cactus = grounded('cactus', 860 - t * 36, 6);
-    cactus.labelKey = 'runnerS2obs';
-    return [...sky, flag, cactus, grounded('dino_run', 150, 6)];
+    actors.push(flag);
   }
-  if (id === 'imho') {
-    const jump = hop(t, 1.1, 0.9, 150, 660, 140);
-    const dino = grounded(jump.air ? 'dino_jump' : 'dino_run', jump.x, 6, jump.lift);
-    const market = grounded('cactus', 430, 6);
-    market.labelKey = 'runnerMarket';
-    const fade = t < 3.2 ? 1 : Math.max(0, 1 - (t - 3.2));
-    const rise = t < 3.2 ? 0 : (t - 3.2) * 36;
-    return [
-      ...sky,
-      market,
-      grounded('cactus_small', 512, 6),
-      { ...grounded('coin', 760, 5, 70 + rise), alpha: fade },
-      { ...grounded('coin', 824, 5, 70 + rise), alpha: fade },
-      dino,
-    ];
+  for (const hazard of hazards) {
+    const actor =
+      hazard.kind === 'bird'
+        ? { kind: hazard.kind, x: hazard.x, y: 318, scale: hazard.scale }
+        : grounded(hazard.kind, hazard.x, hazard.scale);
+    if (hazard.labelKey) actor.labelKey = hazard.labelKey;
+    if (hazard.labelText) actor.labelText = hazard.labelText;
+    actors.push(actor);
   }
-  if (id === 'subscribe') {
-    const hops = [
-      hop(t, 1, 0.7, 170, 280, 80),
-      hop(t, 2.1, 0.7, 280, 410, 120),
-      hop(t, 3.2, 0.7, 410, 520, 70),
-    ];
-    const step = hops.filter((_, index) => t >= [1, 2.1, 3.2][index]).at(-1) ?? {
-      x: 170,
-      lift: 0,
-      air: false,
-    };
-    const flag = grounded('flag', 36, 5);
-    flag.labelKey = 'runnerOffice';
-    return [
-      ...sky,
-      flag,
-      { ...grounded('coin', 300, 5, 90), labelText: 'ATL' },
-      { ...grounded('coin', 430, 5, 140), labelText: 'BTL' },
-      { ...grounded('coin', 560, 5, 80), labelText: 'TTL' },
-      grounded('cactus_small', 820, 6),
-      grounded(step.air ? 'dino_jump' : 'dino_run', step.x, 6, step.lift),
-    ];
-  }
-  if (id === 'martech') {
-    const jump = hop(t, 4, 0.8, 150, 280, 110);
-    const duck = t > 0.4 && t < 3.9;
-    const kind: SpriteKind = jump.air ? 'dino_jump' : duck ? 'dino_duck' : 'dino_run';
-    const x = jump.air || t > 4.8 ? jump.x : 150;
-    const cac = { kind: 'bird' as const, x: 860 - t * 110, y: 292, scale: 5, labelText: 'CAC' };
-    const cpa = { kind: 'bird' as const, x: 1120 - t * 110, y: 308, scale: 5, labelText: 'CPA' };
-    const roas = grounded('cactus', 800, 6);
-    roas.labelText = 'ROAS';
-    return [...sky, cac, cpa, roas, grounded(kind, x, 6, jump.lift)];
-  }
-  if (id === 'fintech') {
-    const jump = hop(t, 1.6, 0.8, 200, 380, 120);
-    const churn = grounded('cactus', 560, 6);
-    churn.labelKey = 'runnerChurn';
-    return [
-      ...sky,
-      churn,
-      grounded(jump.air ? 'dino_jump' : 'dino_run', jump.x, 6, jump.lift),
-    ];
-  }
-  if (id === 'adv') {
-    const hadi = grounded('cactus_small', 360, 6);
-    hadi.labelText = 'HADI';
-    const cvm = { kind: 'bird' as const, x: 640, y: 300, scale: 5, labelText: 'CVM' };
-    return [
-      ...sky,
-      hadi,
-      grounded('cactus_small', 430, 6),
-      cvm,
-      grounded('coin', 790, 5, 50),
-      grounded('coin', 850, 5, 50),
-      grounded('dino_run', 110, 6),
-    ];
-  }
-  if (id === 'inventory') {
-    const first = hop(t, 0.35, 0.55, 120, 200, 70);
-    const second = t >= 1.15 ? hop(t, 1.15, 0.55, 200, 270, 70) : first;
-    const alpha = t < 2 ? 1 : Math.max(0, 1 - (t - 2));
-    const train = grounded('coin', 540, 5, 70);
-    train.labelKey = 'runnerTrain';
-    train.alpha = alpha;
-    return [
-      ...sky,
-      { ...grounded('coin', 360, 5, 70), alpha },
-      { ...grounded('coin', 450, 5, 70), alpha },
-      train,
-      grounded(second.air ? 'dino_jump' : 'dino_run', second.x, 6, second.lift),
-    ];
-  }
-  return [...sky, grounded('cactus_small', 820, 6), grounded('dino_run', 120, 6)];
+  const coins =
+    id === 'subscribe'
+      ? [
+          coinAt(1760, scroll, 96, 'ATL'),
+          coinAt(1960, scroll, 132, 'BTL'),
+          coinAt(2160, scroll, 84, 'TTL'),
+        ]
+      : id === 'inventory'
+        ? [
+            coinAt(5480, scroll, 78),
+            coinAt(5560, scroll, 78),
+            coinAt(5640, scroll, 78, undefined, 'runnerTrain'),
+          ].map((coin) => {
+            if (!coin) return null;
+            coin.alpha = t < 2 ? 1 : Math.max(0, 1 - (t - 2));
+            return coin;
+          })
+        : [];
+  for (const coin of coins) if (coin) actors.push(coin);
+  const pose = dinoPose(hazards);
+  actors.push(grounded(pose.kind, DINO_X, 6, pose.lift));
+  return actors;
 }
 
 const SCENES: Array<{ id: string; start: number; end: number }> = [
@@ -311,7 +333,6 @@ export function frameAt(elapsed: number): RunnerFrame {
     }
   }
   const t = time - scene.start;
-  const night = nightAt(time);
   const layout: RunnerLayout =
     scene.id === 'finale' ? 'finale' : scene.id === 'inventory' ? 'inventory' : 'split';
   const prefix = {
@@ -324,7 +345,7 @@ export function frameAt(elapsed: number): RunnerFrame {
   }[scene.id];
   return {
     layout,
-    night,
+    night: 0,
     hudYear: hudYear(scene.id, t),
     yearKey: prefix ? `${prefix}year` : '',
     titleKey: prefix ? `${prefix}title` : '',
@@ -336,6 +357,6 @@ export function frameAt(elapsed: number): RunnerFrame {
     inventory: scene.id === 'inventory' ? Math.min(1, t / 1.5) : 0,
     speed: scene.id === 'adv',
     scroll: scrollAt(time),
-    actors: actorsFor(scene.id, t, scrollAt(time), night),
+    actors: actorsFor(scene.id, t, scrollAt(time)),
   };
 }

@@ -494,30 +494,56 @@ body.app {
 }
 
 .runner-yearbig {
-  font-size: clamp(1.05rem, 2.4vw, 1.7rem);
+  font-size: clamp(2.15rem, 5.4vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
   color: #c2410c;
 }
 
 .runner-heading {
-  margin-top: 0.2rem;
-  font-size: clamp(0.95rem, 2.2vw, 1.45rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  margin-top: 0.35rem;
+  font-size: clamp(0.72rem, 1.35vw, 0.95rem);
+  font-weight: 650;
+  letter-spacing: 0.16em;
   line-height: 1.25;
   text-transform: uppercase;
 }
 
 .runner-product {
-  margin-top: 0.35rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
   color: #c2410c;
 }
 
-.runner-role,
-.runner-industries,
 .runner-kicker {
+  margin-top: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.runner-role,
+.runner-industries {
   margin-top: 0.4rem;
+}
+
+.runner-overlay[data-layout="poster"] .runner-heading {
+  margin-top: 0.15rem;
+  font-size: clamp(1.65rem, 4.6vw, 2.85rem);
+  letter-spacing: 0.07em;
+  line-height: 1.02;
+}
+
+.runner-overlay[data-layout="split"] .runner-role {
+  max-width: 16rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.runner-overlay[data-layout="poster"] .runner-industries {
+  font-size: 0.95rem;
 }
 
 .runner-points {
@@ -531,16 +557,28 @@ body.app {
 
 .runner-points li {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.55rem;
   align-items: flex-start;
-  font-size: clamp(0.78rem, 1.5vw, 0.95rem);
+  font-size: 0.82rem;
   line-height: 1.35;
+}
+
+.runner-points li:first-child {
+  font-size: 1.05rem;
+  line-height: 1.3;
 }
 
 .runner-mark {
   flex: none;
-  font-size: 0.75rem;
+  margin-top: 0.18rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
   color: #c2410c;
+}
+
+.runner-points li:first-child .runner-mark {
+  margin-top: 0.28rem;
+  font-size: 0.78rem;
 }
 
 .runner-inv-title {
@@ -615,9 +653,9 @@ body.app {
 
   .runner-overlay[data-layout="poster"] {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 11%;
+    left: 8%;
+    right: 8%;
+    top: 16%;
     z-index: 2;
     text-align: center;
     pointer-events: none;
@@ -625,19 +663,25 @@ body.app {
 
   .runner-overlay[data-layout="split"] {
     position: absolute;
-    left: 4%;
-    right: 4%;
-    top: 11%;
+    left: 6%;
+    right: 5%;
+    top: 14%;
     z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 1rem;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 1.5rem;
     align-items: start;
     pointer-events: none;
   }
 
   .runner-overlay[data-layout="split"] .runner-points {
-    margin-top: 1.6rem;
+    margin-top: 0.35rem;
+    align-items: flex-end;
+  }
+
+  .runner-overlay[data-layout="split"] .runner-points li {
+    flex-direction: row-reverse;
+    text-align: right;
   }
 
   .runner-overlay[data-layout="inventory"] {
@@ -664,12 +708,14 @@ body.app {
 
   .runner-caption:not([hidden]) {
     position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 0.45rem;
+    left: 12%;
+    right: 12%;
+    bottom: 0.55rem;
     z-index: 2;
     margin: 0;
     color: #535353;
+    font-size: 0.82rem;
+    letter-spacing: 0.01em;
     pointer-events: none;
   }
 
