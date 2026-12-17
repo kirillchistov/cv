@@ -809,6 +809,74 @@ body.app {
   color: var(--text-muted);
 }
 
+.fit-panel .field {
+  max-width: 28rem;
+  margin-top: 0.9rem;
+}
+
+.fit-empty {
+  margin: 0.8rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.fit-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.fit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 100%;
+  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated-soft);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.fit-card:hover,
+.fit-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.fit-card-type {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fit-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.fit-card-kpi {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.fit-card-strategy {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+@media (max-width: 800px) {
+  .fit-results {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Hero */
 .hero {
   display: flex;
@@ -2121,7 +2189,8 @@ body.app {
 
   /* форма обратной связи и ролик */
   #contact,
-  #runner {
+  #runner,
+  #fit {
     display: none !important;
   }
 

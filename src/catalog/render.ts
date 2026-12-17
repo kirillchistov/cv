@@ -25,6 +25,10 @@ const catalogs: Record<Lang, CatalogCase[]> = {
   es: sameCatalog(parseCases(esSource)),
 };
 
+export function catalogFor(lang: Lang): CatalogCase[] {
+  return catalogs[lang] ?? ru;
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!);
 }

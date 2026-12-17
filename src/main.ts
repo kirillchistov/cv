@@ -3,6 +3,7 @@ import { initLanguage } from './language';
 import { initForm } from './form';
 import { renderCatalog } from './catalog/render';
 import { initCareer } from './career';
+import { initFit } from './fit/panel';
 import { initRunner } from './runner/player';
 import { renderTopbar } from './topbar';
 
@@ -24,6 +25,7 @@ renderTopbar(['theme', 'lang', 'pdf', 'tailor', 'contact'], 'cv');
 
 // Инициализация модулей
 renderCatalog();
+initFit();
 initCareer();
 initTheme();
 initLanguage();

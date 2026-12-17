@@ -1155,6 +1155,36 @@ export const i18n: I18nDict = {
     fr: '+50 FORMATIONS',
     es: '+50 CURSOS',
   },
+  askTitle: {
+    ru: 'Под эту роль',
+    en: 'For this role',
+    fr: 'Pour ce rôle',
+    es: 'Para este puesto',
+  },
+  askHint: {
+    ru: 'Напишите должность или компанию. Покажу до трёх кейсов с этой страницы и их настоящую цифру.',
+    en: 'Type a role or a company. Up to three cases from this page, with the number they actually earned.',
+    fr: 'Indiquez un poste ou une entreprise. Jusqu’à trois cas de cette page, avec le chiffre qu’ils ont vraiment produit.',
+    es: 'Escriba un puesto o una empresa. Hasta tres casos de esta página, con la cifra que de verdad lograron.',
+  },
+  askLabel: {
+    ru: 'Должность или компания',
+    en: 'Role or company',
+    fr: 'Poste ou entreprise',
+    es: 'Puesto o empresa',
+  },
+  askPlaceholder: {
+    ru: 'например, рост в фарме',
+    en: 'for example, growth in pharma',
+    fr: 'par exemple, croissance en pharmacie',
+    es: 'por ejemplo, crecimiento en farmacia',
+  },
+  askEmpty: {
+    ru: 'В кейсах нет этой вывески. Напишите должность или отрасль.',
+    en: 'No case uses that name. Try a role or an industry.',
+    fr: 'Aucun cas ne porte ce nom. Essayez un poste ou un secteur.',
+    es: 'Ningún caso usa ese nombre. Pruebe un puesto o un sector.',
+  },
   footerText: {
     ru: '© <span id="year"></span> Кирилл Чистов. Всегда на связи.',
     en: '© <span id="year"></span> Kirill Chistov. Always in touch.',

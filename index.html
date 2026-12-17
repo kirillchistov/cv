@@ -91,6 +91,25 @@
           </section>
       </div>
 
+      <div class="page-inner">
+        <section id="fit" class="card fit-panel" aria-labelledby="fit-title">
+          <div class="card-header">
+            <h2 id="fit-title" class="card-title" data-i18n="askTitle">Под эту роль</h2>
+            <p class="card-subtitle" data-i18n="askHint">
+              Напишите должность или компанию. Покажу до трёх кейсов с этой страницы и их настоящую цифру.
+            </p>
+          </div>
+          <label class="field">
+            <span class="field-label" data-i18n="askLabel">Должность или компания</span>
+            <input id="fit-query" class="field-input" type="search" autocomplete="off" data-i18n-placeholder="askPlaceholder" placeholder="например, рост в фарме" />
+          </label>
+          <p id="fit-empty" class="fit-empty" hidden data-i18n="askEmpty">
+            В кейсах нет этой вывески. Напишите должность или отрасль.
+          </p>
+          <div id="fit-results" class="fit-results" hidden></div>
+        </section>
+      </div>
+
       <div class="page-inner runner-row">
         <section id="runner" class="card runner-card" aria-labelledby="runner-title">
           <h2 id="runner-title" class="runner-sr" data-i18n="runnerTitle">CV Runner</h2>
